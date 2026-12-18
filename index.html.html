@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เกมทายคำศัพท์ A–Z (78 คำ)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: #171524;
+      color: #e4e2f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 980px;
+      background: #232036;
+      border-radius: 16px;
+      padding: 24px 28px 28px;
+      box-shadow: 0 14px 36px rgba(7, 5, 18, 0.55);
+      border: 1px solid #393457;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(114, 137, 218, 0.2);
+      color: #b8c2ff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(114, 137, 218, 0.45);
+    }
+    .top-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .progress-pill {
+      font-size: 13px;
+      color: #a9a4c9;
+    }
+    .reset-btn {
+      background: rgba(235, 87, 110, 0.14);
+      border: 1px solid rgba(235, 87, 110, 0.45);
+      color: #ffb8c4;
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .reset-btn:hover {
+      background: rgba(235, 87, 110, 0.25);
+      border-color: #eb576e;
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: 21px;
+      color: #ffffff;
+    }
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #1b182b;
+      border: 1px solid #342f52;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .nav-btn {
+      background: #322d4f;
+      color: #eceaff;
+      border: 1px solid #484170;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: #423b69;
+      border-color: #7289da;
+    }
+    .nav-btn.primary {
+      background: #5865f2;
+      border-color: #7289da;
+      color: #ffffff;
+    }
+    .nav-btn.primary:hover:not(:disabled) {
+      background: #6875ff;
+    }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .nav-status {
+      font-size: 14px;
+      font-weight: 600;
+      color: #d6d3f0;
+    }
+    .shortcut-hint {
+      font-size: 12px;
+      color: #9e99c2;
+      margin-bottom: 14px;
+    }
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 780px) {
+      .main-layout { grid-template-columns: 1fr; }
+    }
+    .question-box {
+      background: #2c2842;
+      border: 1px solid #3f3961;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+    .prompt-label {
+      font-size: 14px;
+      color: #b4afd4;
+      margin-bottom: 8px;
+    }
+    .prompt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .prompt-text {
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #ffffff;
+    }
+    .speak-btn {
+      background: #383354;
+      color: #f3f1ff;
+      border: 1px solid #524a7a;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .speak-btn:hover {
+      background: #4a4370;
+      border-color: #7289da;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .option-btn {
+      text-align: left;
+      padding: 13px 16px;
+      font-size: 16px;
+      background: #2c2842;
+      border: 1.5px solid #3f3961;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.15s;
+      color: #e8e6f8;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: #7289da;
+      background: #353050;
+    }
+    .option-btn:disabled {
+      cursor: default;
+      opacity: 0.92;
+    }
+    .correct {
+      background: rgba(46, 196, 134, 0.2) !important;
+      border-color: #2ec486 !important;
+      color: #a7f7d3 !important;
+      font-weight: 600;
+    }
+    .wrong {
+      background: rgba(235, 87, 110, 0.22) !important;
+      border-color: #eb576e !important;
+      color: #ffc2cc !important;
+    }
+    .feedback {
+      background: #2c2842;
+      border: 1px solid #3f3961;
+      border-radius: 12px;
+      padding: 18px;
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 220px;
+    }
+    .placeholder-box {
+      height: 100%;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #9e99c2;
+      gap: 8px;
+    }
+    .placeholder-art {
+      font-size: 40px;
+    }
+    .feedback.ok {
+      background: rgba(46, 196, 134, 0.12);
+      border-color: rgba(46, 196, 134, 0.45);
+    }
+    .feedback.no {
+      background: rgba(235, 87, 110, 0.13);
+      border-color: rgba(235, 87, 110, 0.45);
+    }
+    .fb-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .cartoon-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .cartoon-face {
+      font-size: 32px;
+      line-height: 1;
+    }
+    .ok-text { color: #67f0b4; }
+    .no-text { color: #ff8ea1; }
+    .detail-meta {
+      font-size: 13px;
+      color: #b4afd4;
+      margin-bottom: 8px;
+    }
+    .example-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #191629;
+      border-left: 3px solid #7289da;
+      border-radius: 6px;
+      font-size: 14px;
+      color: #ebe9fa;
+    }
+    .example-th {
+      color: #aba6cb;
+      font-size: 13px;
+      margin-top: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="top-bar">
+      <div class="badge" id="modeBadge">โหมดทายความหมาย</div>
+      <div class="top-right">
+        <div class="progress-pill" id="progressPill">รอบนี้: 0 / 78 คำ (ไม่ซ้ำจนครบ)</div>
+        <button class="reset-btn" id="resetBtn" type="button" onclick="resetSession()">↺ เริ่มใหม่</button>
+      </div>
+    </div>
+    <h1>เกมทายคำศัพท์ A–Z (78 คำ)</h1>
+
+    <div class="nav-bar">
+      <button class="nav-btn" id="prevBtn" type="button" onclick="goPrev()">← ย้อนกลับ</button>
+      <div class="nav-status" id="navStatus">ข้อที่ 1</div>
+      <button class="nav-btn primary" id="nextBtn" type="button" onclick="goNext()">ถัดไป →</button>
+    </div>
+    <div class="shortcut-hint">คีย์ลัดแป้นพิมพ์: กด <strong>←</strong> ย้อนกลับ / กด <strong>→</strong> ข้อถัดไป</div>
+
+    <div class="main-layout">
+      <div>
+        <div class="question-box">
+          <div class="prompt-label" id="promptLabel">คำศัพท์นี้หมายความว่าอะไร?</div>
+          <div class="prompt-row">
+            <div class="prompt-text" id="promptText">...</div>
+            <button class="speak-btn" id="promptSpeakBtn" type="button" onclick="speakCurrentWord()">
+              🔊 ฟังเสียง
+            </button>
+          </div>
+        </div>
+        <div class="options" id="optionsBox"></div>
+      </div>
+
+      <div class="feedback" id="feedbackBox">
+        <div class="placeholder-box">
+          <div class="placeholder-art">👾</div>
+          <div>เลือกคำตอบฝั่งซ้าย คำอธิบายและตัวอย่างจะเด้งขึ้นมาตรงนี้</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const words = [
+      // A (3)
+      { word: "abandon", pos: "v.", ipa: "/əˈbændən/", meaning: "ละทิ้ง", detail: "ทอดทิ้งสิ่งของ สถานที่ หรือความรับผิดชอบไปโดยไม่กลับมา", ex: "They had to abandon the car in the snow.", exTh: "พวกเขาต้องทิ้งรถไว้กลางหิมะ" },
+      { word: "achieve", pos: "v.", ipa: "/əˈtʃiːv/", meaning: "บรรลุผล, ทำสำเร็จ", detail: "ทำเป้าหมายหรือสิ่งที่ตั้งใจไว้ให้สำเร็จได้", ex: "She worked hard to achieve her goal.", exTh: "เธอทำงานหนักเพื่อให้บรรลุเป้าหมาย" },
+      { word: "adapt", pos: "v.", ipa: "/əˈdæpt/", meaning: "ปรับตัว, ดัดแปลง", detail: "เปลี่ยนแปลงให้เข้ากับสภาพแวดล้อมหรือเงื่อนไขใหม่", ex: "Animals adapt to survive in cold areas.", exTh: "สัตว์ต่างๆ ปรับตัวเพื่ออยู่รอดในเขตหนาว" },
+
+      // B (3)
+      { word: "balance", pos: "n. / v.", ipa: "/ˈbæləns/", meaning: "สมดุล, ทรงตัว", detail: "ความเท่ากันหรือมั่นคงไม่เอียงไปด้านใดด้านหนึ่ง", ex: "Keep a balance between work and rest.", exTh: "รักษาสมดุลระหว่างการทำงานและการพักผ่อน" },
+      { word: "benefit", pos: "n. / v.", ipa: "/ˈbenɪfɪt/", meaning: "ผลประโยชน์, ได้ประโยชน์", detail: "ข้อดีหรือสิ่งที่ช่วยให้ดีขึ้น", ex: "Walking daily brings many health benefits.", exTh: "การเดินทุกวันให้ประโยชน์ต่อสุขภาพหลายอย่าง" },
+      { word: "brief", pos: "adj.", ipa: "/briːf/", meaning: "สั้น, กระชับ", detail: "ใช้เวลาสั้นๆ หรือมีเนื้อหาไม่ยืดเยื้อ", ex: "The meeting was brief and clear.", exTh: "การประชุมสั้นกระชับและชัดเจน" },
+
+      // C (3)
+      { word: "capable", pos: "adj.", ipa: "/ˈkeɪpəbl/", meaning: "มีความสามารถ", detail: "มีทักษะหรือศักยภาพพอที่จะทำงานนั้นได้", ex: "She is capable of handling this task.", exTh: "เธอมีความสามารถในการจัดการงานนี้" },
+      { word: "challenge", pos: "n. / v.", ipa: "/ˈtʃælɪndʒ/", meaning: "ความท้าทาย", detail: "สิ่งที่ยากแต่กระตุ้นให้ต้องพยายามเอาชนะ", ex: "This new project is a fun challenge.", exTh: "โปรเจกต์ใหม่นี้เป็นความท้าทายที่สนุก" },
+      { word: "confirm", pos: "v.", ipa: "/kənˈfɜːrm/", meaning: "ยืนยัน", detail: "ตรวจสอบหรือย้ำให้แน่ใจว่าถูกต้องหรือเป็นไปตามนัด", ex: "Please confirm your plan by tomorrow.", exTh: "กรุณายืนยันแผนของคุณภายในวันพรุ่งนี้" },
+
+      // D (3)
+      { word: "decade", pos: "n.", ipa: "/ˈdekeɪd/", meaning: "ทศวรรษ (10 ปี)", detail: "ช่วงระยะเวลาสิบปี", ex: "The town changed a lot in a decade.", exTh: "เมืองนี้เปลี่ยนไปมากในรอบสิบปี" },
+      { word: "decline", pos: "v. / n.", ipa: "/dɪˈklaɪn/", meaning: "ลดลง, ปฏิเสธ", detail: "ค่อยๆ ลดจำนวนลง หรือปฏิเสธอย่างสุภาพ", ex: "He politely declined the extra task.", exTh: "เขาปฏิเสธงานเพิ่มอย่างสุภาพ" },
+      { word: "depend", pos: "v.", ipa: "/dɪˈpend/", meaning: "ขึ้นอยู่กับ, พึ่งพา", detail: "ผลลัพธ์ขึ้นกับปัจจัยอื่น หรือพึ่งพาความช่วยเหลือ", ex: "Our plan depends on the weather.", exTh: "แผนของเราขึ้นอยู่กับสภาพอากาศ" },
+
+      // E (3)
+      { word: "effective", pos: "adj.", ipa: "/ɪˈfektɪv/", meaning: "ได้ผลดี, มีประสิทธิภาพ", detail: "ทำงานได้สำเร็จและให้ผลลัพธ์ตามที่ต้องการ", ex: "This method is effective for beginners.", exTh: "วิธีนี้ได้ผลดีสำหรับผู้เริ่มต้น" },
+      { word: "effort", pos: "n.", ipa: "/ˈefərt/", meaning: "ความพยายาม", detail: "การใช้แรงกาย แรงใจ หรือความตั้งใจเพื่อทำสิ่งใด", ex: "Learning a skill takes steady effort.", exTh: "การเรียนทักษะต้องใช้ความพยายามสม่ำเสมอ" },
+      { word: "essential", pos: "adj.", ipa: "/ɪˈsenʃəl/", meaning: "จำเป็นอย่างยิ่ง", detail: "สำคัญมากจนขาดไม่ได้", ex: "Sleep is essential for good health.", exTh: "การนอนหลับจำเป็นอย่างยิ่งต่อสุขภาพที่ดี" },
+
+      // F (3)
+      { word: "familiar", pos: "adj.", ipa: "/fəˈmɪliər/", meaning: "คุ้นเคย", detail: "รู้จักหรือเคยเห็นมาก่อนจนไม่รู้สึกแปลกหน้า", ex: "That melody sounds very familiar.", exTh: "ทำนองนั้นฟังดูคุ้นเคยมาก" },
+      { word: "flexible", pos: "adj.", ipa: "/ˈfleksəbl/", meaning: "ยืดหยุ่นได้", detail: "ปรับเปลี่ยนได้ง่าย ไม่แข็งทื่อหรือตายตัว", ex: "My schedule is flexible this week.", exTh: "ตารางเวลาของฉันสัปดาห์นี้ยืดหยุ่นได้" },
+      { word: "frequent", pos: "adj.", ipa: "/ˈfriːkwənt/", meaning: "บ่อยครั้ง, ถี่", detail: "เกิดขึ้นซ้ำๆ ในระยะเวลาสั้นๆ", ex: "Take frequent short breaks when working.", exTh: "พักสั้นๆ บ่อยๆ ตอนทำงาน" },
+
+      // G (3)
+      { word: "gather", pos: "v.", ipa: "/ˈɡæðər/", meaning: "รวบรวม, มารวมตัวกัน", detail: "เก็บมารวมไว้ด้วยกัน หรือคนมารวมตัวกัน", ex: "Let's gather all facts before deciding.", exTh: "เรามารวบรวมข้อเท็จจริงทั้งหมดก่อนตัดสินใจ" },
+      { word: "genuine", pos: "adj.", ipa: "/ˈdʒenjuɪn/", meaning: "แท้จริง, จริงใจ", detail: "ของแท้ไม่ปลอม หรือความรู้สึกที่ออกมาจากใจจริง", ex: "She gave me genuine advice.", exTh: "เธอให้คำแนะนำที่จริงใจกับฉัน" },
+      { word: "gradual", pos: "adj.", ipa: "/ˈɡrædʒuəl/", meaning: "ค่อยเป็นค่อยไป", detail: "เกิดขึ้นทีละน้อยอย่างต่อเนื่อง", ex: "Progress is often gradual.", exTh: "ความก้าวหน้ามักเกิดขึ้นแบบค่อยเป็นค่อยไป" },
+
+      // H (3)
+      { word: "handle", pos: "v. / n.", ipa: "/ˈhændl/", meaning: "จัดการ, ด้ามจับ", detail: "รับมือหรือจัดการกับงาน/ปัญหา หรือส่วนที่จับ", ex: "She knows how to handle stress well.", exTh: "เธอรู้วิธีจัดการกับความเครียดได้ดี" },
+      { word: "hesitate", pos: "v.", ipa: "/ˈhezɪteɪt/", meaning: "ลังเล", detail: "หยุดชะงักครู่หนึ่งเพราะยังไม่แน่ใจ", ex: "Don't hesitate to ask if you're stuck.", exTh: "อย่าลังเลที่จะถามหากติดขัด" },
+      { word: "highlight", pos: "v. / n.", ipa: "/ˈhaɪlaɪt/", meaning: "เน้นจุดสำคัญ, ไฮไลต์", detail: "ทำให้ส่วนสำคัญเด่นชัดขึ้น", ex: "The speaker highlighted two main points.", exTh: "ผู้พูดเน้นย้ำประเด็นหลักสองข้อ" },
+
+      // I (3)
+      { word: "identify", pos: "v.", ipa: "/aɪˈdentɪfaɪ/", meaning: "ระบุตัวตน, ชี้ชัดว่าเป็นอะไร", detail: "บอกได้ถูกต้องว่าสิ่งนั้นคืออะไรหรือใคร", ex: "Can you identify the main cause?", exTh: "คุณระบุสาเหตุหลักได้ไหม" },
+      { word: "ignore", pos: "v.", ipa: "/ɪɡˈnɔːr/", meaning: "เพิกเฉย, ไม่สนใจ", detail: "จงใจไม่ใส่ใจหรือมองข้าม", ex: "Don't ignore small warning signs.", exTh: "อย่าเพิกเฉยต่อสัญญาณเตือนเล็กๆ" },
+      { word: "improve", pos: "v.", ipa: "/ɪmˈpruːv/", meaning: "พัฒนา, ปรับปรุงให้ดีขึ้น", detail: "ทำให้คุณภาพหรือทักษะดีขึ้นกว่าเดิม", ex: "Practice helps improve your speed.", exTh: "การฝึกฝนช่วยให้ความเร็วดีขึ้น" },
+
+      // J (3)
+      { word: "journal", pos: "n.", ipa: "/ˈdʒɜːrnl/", meaning: "วารสาร, บันทึกประจำวัน", detail: "สมุดจดบันทึกเรื่องราวหรือวารสาร", ex: "He writes in his journal every night.", exTh: "เขาเขียนบันทึกประจำวันทุกคืน" },
+      { word: "journey", pos: "n. / v.", ipa: "/ˈdʒɜːrni/", meaning: "การเดินทาง", detail: "การเดินทางจากที่หนึ่งไปยังอีกที่หนึ่ง", ex: "The train journey took three hours.", exTh: "การเดินทางด้วยรถไฟใช้เวลาสามชั่วโมง" },
+      { word: "justify", pos: "v.", ipa: "/ˈdʒʌstɪfaɪ/", meaning: "ให้เหตุผลสนับสนุน", detail: "อธิบายให้เห็นว่าสิ่งที่ทำสมเหตุสมผล", ex: "How do you justify that choice?", exTh: "คุณให้เหตุผลสนับสนุนทางเลือกนั้นอย่างไร" },
+
+      // K (3)
+      { word: "keep", pos: "v.", ipa: "/kiːp/", meaning: "เก็บไว้, รักษาไว้, ทำต่อเนื่อง", detail: "เก็บไว้กับตัว หรือทำสิ่งใดต่อไปไม่หยุด", ex: "Keep going at your own pace.", exTh: "ลุยต่อไปในจังหวะของตัวเอง" },
+      { word: "key", pos: "n. / adj.", ipa: "/kiː/", meaning: "กุญแจ, กุญแจสำคัญ", detail: "ดอกกุญแจ หรือสิ่งที่สำคัญที่สุดต่อผลลัพธ์", ex: "Consistency is key to progress.", exTh: "ความสม่ำเสมอคือกุญแจสำคัญของความก้าวหน้า" },
+      { word: "knowledge", pos: "n.", ipa: "/ˈnɑːlɪdʒ/", meaning: "ความรู้", detail: "ข้อมูล ความเข้าใจ และทักษะที่ได้เรียนรู้", ex: "Sharing knowledge helps everyone.", exTh: "การแบ่งปันความรู้ช่วยให้ทุกคนเก่งขึ้น" },
+
+      // L (3)
+      { word: "label", pos: "n. / v.", ipa: "/ˈleɪbl/", meaning: "ฉลาก, ติดป้ายระบุ", detail: "ป้ายบอกข้อมูลบนสิ่งของ หรือจัดหมวดหมู่", ex: "Read the label before using it.", exTh: "อ่านฉลากก่อนใช้งาน" },
+      { word: "limit", pos: "n. / v.", ipa: "/ˈlɪmɪt/", meaning: "ขีดจำกัด, จำกัด", detail: "จุดสูงสุดหรือขอบเขตที่ไม่ควรเกิน", ex: "Set a clear limit for screen time.", exTh: "ตั้งขีดจำกัดเวลาหน้าจอให้ชัดเจน" },
+      { word: "logical", pos: "adj.", ipa: "/ˈlɑːdʒɪkl/", meaning: "มีเหตุผล, เป็นตรรกะ", detail: "สอดคล้องกับเหตุผลและลำดับความคิด", ex: "That sounds like a logical step.", exTh: "นั่นฟังดูเป็นขั้นตอนที่มีเหตุผล" },
+
+      // M (3)
+      { word: "maintain", pos: "v.", ipa: "/meɪnˈteɪn/", meaning: "รักษาไว้, ดูแลให้อยู่สภาพดี", detail: "ทำให้คงสภาพเดิมหรือทำงานได้ดีต่อไป", ex: "Regular care helps maintain your gear.", exTh: "การดูแลสม่ำเสมอช่วยรักษาอุปกรณ์ให้อยู่ดี" },
+      { word: "manage", pos: "v.", ipa: "/ˈmænɪdʒ/", meaning: "จัดการ, บริหาร, ทำได้สำเร็จ", detail: "ดูแลจัดระเบียบ หรือทำสิ่งนั้นได้สำเร็จ", ex: "How do you manage your time?", exTh: "คุณจัดการเวลาของตัวเองอย่างไร" },
+      { word: "method", pos: "n.", ipa: "/ˈmeθəd/", meaning: "วิธีการ, แนวทาง", detail: "ขั้นตอนหรือวิธีที่เป็นระบบในการทำสิ่งใด", ex: "Pick a simple method that fits you.", exTh: "เลือกวิธีง่ายๆ ที่เหมาะกับคุณ" },
+
+      // N (3)
+      { word: "narrow", pos: "adj.", ipa: "/ˈnæroʊ/", meaning: "แคบ, จำกัด", detail: "มีความกว้างน้อย หรือขอบเขตจำกัด", ex: "The path through the trees is narrow.", exTh: "ทางเดินผ่านต้นไม้ค่อนข้างแคบ" },
+      { word: "negotiate", pos: "v.", ipa: "/nɪˈɡoʊʃieɪt/", meaning: "เจรจาต่อรอง", detail: "พูดคุยแลกเปลี่ยนเงื่อนไขเพื่อให้ตกลงกันได้", ex: "They negotiated a fair agreement.", exTh: "พวกเขาเจรจาต่อรองข้อตกลงที่เป็นธรรม" },
+      { word: "notice", pos: "v. / n.", ipa: "/ˈnoʊtɪs/", meaning: "สังเกตเห็น, ประกาศแจ้ง", detail: "รับรู้หรือมองเห็นสิ่งใด หรือข้อความแจ้งให้ทราบ", ex: "Did you notice the new layout?", exTh: "คุณสังเกตเห็นการจัดหน้าแบบใหม่ไหม" },
+
+      // O (3)
+      { word: "obvious", pos: "adj.", ipa: "/ˈɑːbviəs/", meaning: "ชัดเจน, เห็นได้ชัด", detail: "เข้าใจหรือสังเกตเห็นได้ง่ายโดยไม่ต้องเดา", ex: "The reason was obvious to everyone.", exTh: "สาเหตุนั้นชัดเจนสำหรับทุกคน" },
+      { word: "option", pos: "n.", ipa: "/ˈɑːpʃn/", meaning: "ตัวเลือก, ทางเลือก", detail: "สิ่งที่สามารถเลือกได้ตามสถานการณ์", ex: "You have a few options to pick from.", exTh: "คุณมีตัวเลือกไม่กี่อย่างให้เลือก" },
+      { word: "overcome", pos: "v.", ipa: "/ˌoʊvərˈkʌm/", meaning: "เอาชนะ, ก้าวผ่านไปได้", detail: "ผ่านพ้นปัญหาหรืออุปสรรคไปได้สำเร็จ", ex: "She overcame her fear of speaking.", exTh: "เธอเอาชนะความกลัวการพูดได้" },
+
+      // P (3)
+      { word: "pattern", pos: "n.", ipa: "/ˈpætrn/", meaning: "รูปแบบ, ลวดลาย", detail: "การจัดเรียงที่ซ้ำกันเป็นแบบแผน หรือลวดลาย", ex: "I saw a clear pattern in the results.", exTh: "ฉันเห็นรูปแบบที่ชัดเจนในผลลัพธ์" },
+      { word: "persuade", pos: "v.", ipa: "/pərˈsweɪd/", meaning: "ชักชวน, โน้มน้าวใจ", detail: "ทำให้คนอื่นเชื่อหรือตัดสินใจทำตาม", ex: "He persuaded me to try a new routine.", exTh: "เขาโน้มน้าวให้ฉันลองกิจวัตรใหม่" },
+      { word: "predict", pos: "v.", ipa: "/prɪˈdɪkt/", meaning: "คาดการณ์, ทำนาย", detail: "บอกล่วงหน้าว่าอะไรน่าจะเกิดขึ้น", ex: "It is hard to predict sudden rain.", exTh: "คาดเดาฝนตกกะทันหันได้ยาก" },
+
+      // Q (3)
+      { word: "qualify", pos: "v.", ipa: "/ˈkwɑːlɪfaɪ/", meaning: "มีคุณสมบัติตรงเกณฑ์, ผ่านเข้ารอบ", detail: "ตรงตามเงื่อนไขที่กำหนด หรือผ่านเข้าสู่รอบถัดไป", ex: "You need enough points to qualify.", exTh: "คุณต้องมีคะแนนพอจึงจะผ่านเกณฑ์" },
+      { word: "quality", pos: "n.", ipa: "/ˈkwɑːləti/", meaning: "คุณภาพ", detail: "ระดับความดีหรือมาตรฐานของสิ่งของหรือบริการ", ex: "Focus on quality over quantity.", exTh: "เน้นคุณภาพมากกว่าปริมาณ" },
+      { word: "question", pos: "n. / v.", ipa: "/ˈkwestʃən/", meaning: "คำถาม, ตั้งคำถาม", detail: "ประโยคที่ถามเพื่อหาคำตอบ หรือตั้งข้อสงสัย", ex: "Feel free to ask a question anytime.", exTh: "ถามคำถามได้ตลอดเวลาเลย" },
+
+      // R (3)
+      { word: "reduce", pos: "v.", ipa: "/rɪˈduːs/", meaning: "ลดลง, ทำให้ลดลง", detail: "ทำให้มีขนาด ปริมาณ หรือความรุนแรงน้อยลง", ex: "Stretching helps reduce stiffness.", exTh: "การยืดเหยียดช่วยลดอาการตึง" },
+      { word: "reliable", pos: "adj.", ipa: "/rɪˈlaɪəbl/", meaning: "เชื่อถือได้, ไว้ใจได้", detail: "ทำงานได้ตามคาดหวังอย่างสม่ำเสมอ", ex: "A reliable tool saves time.", exTh: "เครื่องมือที่ไว้ใจได้ช่วยประหยัดเวลา" },
+      { word: "resolve", pos: "v.", ipa: "/rɪˈzɑːlv/", meaning: "แก้ไขปัญหาให้ลุล่วง", detail: "ทำให้ข้อขัดแย้งหรือปัญหาจบลงได้", ex: "They resolved the issue quickly.", exTh: "พวกเขาแก้ปัญหานั้นได้รวดเร็ว" },
+
+      // S (3)
+      { word: "schedule", pos: "n. / v.", ipa: "/ˈskedʒuːl/", meaning: "ตารางเวลา, กำหนดเวลา", detail: "รายการนัดหมายหรือแผนเวลาที่จะทำสิ่งต่างๆ", ex: "Keep a simple schedule each day.", exTh: "จัดตารางเวลาแบบง่ายๆ ในแต่ละวัน" },
+      { word: "simplify", pos: "v.", ipa: "/ˈsɪmplɪfaɪ/", meaning: "ทำให้เรียบง่ายขึ้น", detail: "ลดความซับซ้อนเพื่อให้เข้าใจหรือทำได้ง่ายขึ้น", ex: "Let's simplify the steps first.", exTh: "มาทำให้ขั้นตอนง่ายขึ้นก่อน" },
+      { word: "sustain", pos: "v.", ipa: "/səˈsteɪn/", meaning: "รักษาให้คงอยู่ได้ต่อเนื่อง", detail: "ประคองให้ดำเนินต่อไปได้ยาวนาน", ex: "Pick a habit you can sustain.", exTh: "เลือกนิสัยที่คุณทำต่อเนื่องได้" },
+
+      // T (3)
+      { word: "tackle", pos: "v.", ipa: "/ˈtækəl/", meaning: "ลงมือจัดการกับปัญหา", detail: "เข้าจัดการกับงานหรือปัญหาอย่างตรงไปตรงมา", ex: "Let's tackle the easiest task first.", exTh: "มาจัดการงานที่ง่ายที่สุดก่อน" },
+      { word: "target", pos: "n. / v.", ipa: "/ˈtɑːrɡɪt/", meaning: "เป้าหมาย", detail: "จุดหมายหรือตัวเลขที่ตั้งใจจะทำให้ได้", ex: "We hit our daily target early.", exTh: "เราทำถึงเป้าหมายรายวันได้เร็ว" },
+      { word: "trigger", pos: "v. / n.", ipa: "/ˈtrɪɡər/", meaning: "กระตุ้นให้เกิด", detail: "เป็นตัวจุดชนวนหรือกระตุ้นให้เกิดปฏิกิริยาตามมา", ex: "Loud noises can trigger a headache.", exTh: "เสียงดังอาจกระตุ้นให้ปวดหัวได้" },
+
+      // U (3)
+      { word: "ultimate", pos: "adj.", ipa: "/ˈʌltɪmət/", meaning: "สูงสุด, ขั้นสุดท้าย", detail: "ระดับสูงสุดหรือผลลัพธ์สุดท้าย", ex: "Our ultimate goal is clear understanding.", exTh: "เป้าหมายสูงสุดคือความเข้าใจที่ชัดเจน" },
+      { word: "unique", pos: "adj.", ipa: "/juˈniːk/", meaning: "มีเอกลักษณ์, ไม่เหมือนใคร", detail: "มีเพียงหนึ่งเดียวหรือโดดเด่นไม่ซ้ำใคร", ex: "Everyone has a unique style.", exTh: "ทุกคนมีสไตล์ที่เป็นเอกลักษณ์" },
+      { word: "urgent", pos: "adj.", ipa: "/ˈɜːrdʒənt/", meaning: "เร่งด่วน", detail: "ต้องรีบจัดการทันที ปล่อยไว้นานไม่ได้", ex: "Do urgent tasks before routine ones.", exTh: "ทำงานเร่งด่วนก่อนงานประจำ" },
+
+      // V (3)
+      { word: "valid", pos: "adj.", ipa: "/ˈvælɪd/", meaning: "ใช้ได้จริง, สมเหตุสมผล", detail: "ยังมีผลบังคับใช้ หรือมีเหตุผลรองรับที่ดี", ex: "Check that your ticket is still valid.", exTh: "ตรวจให้แน่ใจว่าตั๋วยังใช้ได้อยู่" },
+      { word: "value", pos: "n. / v.", ipa: "/ˈvæljuː/", meaning: "คุณค่า, เห็นคุณค่า", detail: "ความสำคัญหรือประโยชน์ หรือการให้ค่า", ex: "I value honest feedback.", exTh: "ฉันให้คุณค่ากับคำติชมที่ตรงไปตรงมา" },
+      { word: "verify", pos: "v.", ipa: "/ˈverɪfaɪ/", meaning: "ตรวจสอบความถูกต้อง", detail: "เช็กให้แน่ใจว่าข้อมูลหรือสิ่งนั้นเป็นจริง", ex: "Always verify details before sharing.", exTh: "ตรวจสอบรายละเอียดให้ชัวร์ก่อนแชร์เสมอ" },
+
+      // W (3)
+      { word: "wander", pos: "v.", ipa: "/ˈwɑːndər/", meaning: "เดินเตร็ดเตร่, ใจลอย", detail: "เดินไปเรื่อยๆ แบบไม่มีจุดหมายตายตัว หรือใจลอย", ex: "We wandered along the quiet lane.", exTh: "เราเดินเล่นไปเรื่อยๆ ตามตรอกเงียบๆ" },
+      { word: "willing", pos: "adj.", ipa: "/ˈwɪlɪŋ/", meaning: "เต็มใจ, ยินดี", detail: "พร้อมและเต็มใจจะทำสิ่งใด", ex: "She is willing to help out.", exTh: "เธอยินดีเข้ามาช่วย" },
+      { word: "worth", pos: "adj. / prep.", ipa: "/wɜːrθ/", meaning: "คุ้มค่า, มีมูลค่า", detail: "มีคุณค่าหรือผลตอบแทนที่คุ้มกับแรงที่เสียไป", ex: "Good rest is worth every minute.", exTh: "การพักผ่อนที่ดีคุ้มค่าทุกนาที" },
+
+      // X (3)
+      { word: "x-ray", pos: "n. / v.", ipa: "/ˈeks reɪ/", meaning: "รังสีเอกซ์, เอ็กซเรย์", detail: "รังสีที่ใช้ถ่ายภาพดูโครงสร้างภายใน เช่น กระดูก", ex: "The doctor ordered an x-ray.", exTh: "หมอสั่งเอ็กซเรย์เพื่อตรวจดู" },
+      { word: "xylophone", pos: "n.", ipa: "/ˈzaɪləfoʊn/", meaning: "ระนาดฝรั่ง (ไซโลโฟน)", detail: "เครื่องดนตรีประเภทเคาะที่มีแผ่นไม้เรียงตามเสียง", ex: "She played a tune on the xylophone.", exTh: "เธอเล่นทำนองเพลงบนไซโลโฟน" },
+      { word: "xenon", pos: "n.", ipa: "/ˈziːnɑːn/", meaning: "แก๊สซีนอน", detail: "ธาตุก๊าซเฉื่อยไม่มีสีกลิ่น ใช้ในหลอดไฟบางชนิด", ex: "Xenon bulbs give bright light.", exTh: "หลอดซีนอนให้แสงที่สว่าง" },
+
+      // Y (3)
+      { word: "yard", pos: "n.", ipa: "/jɑːrd/", meaning: "สนามหน้าบ้าน/หลังบ้าน, หลา", detail: "พื้นที่โล่งรอบบ้าน หรือหน่วยวัดความยาว", ex: "The dog ran around the yard.", exTh: "สุนัขวิ่งเล่นรอบสนาม" },
+      { word: "yearn", pos: "v.", ipa: "/jɜːrn/", meaning: "โหยหา, ปรารถนาอย่างแรงกล้า", detail: "คิดถึงหรืออยากได้สิ่งใดอย่างสุดใจ", ex: "After busy days, I yearn for quiet rest.", exTh: "หลังวันที่วุ่นวาย ฉันโหยหาการพักผ่อนเงียบๆ" },
+      { word: "yield", pos: "v. / n.", ipa: "/jiːld/", meaning: "ให้ผลผลิต, ยอมหลีกทาง", detail: "ผลิตหรือให้ผลตอบแทน หรือยอมให้ทาง", ex: "Rich soil yields healthy plants.", exTh: "ดินที่อุดมสมบูรณ์ให้พืชที่แข็งแรง" },
+
+      // Z (3)
+      { word: "zeal", pos: "n.", ipa: "/ziːl/", meaning: "ความกระตือรือร้นอย่างแรงกล้า", detail: "พลังความตั้งใจและความทุ่มเทอย่างมาก", ex: "She worked on it with great zeal.", exTh: "เธอทำงานนั้นด้วยความมุ่งมั่นแรงกล้า" },
+      { word: "zero", pos: "n. / num.", ipa: "/ˈzɪroʊ/", meaning: "ศูนย์, ไม่มีเลย", detail: "จำนวนศูนย์ หรือจุดเริ่มต้นบนสเกล", ex: "We are starting from zero today.", exTh: "วันนี้เราเริ่มต้นจากศูนย์" },
+      { word: "zone", pos: "n. / v.", ipa: "/zoʊn/", meaning: "โซน, เขตพื้นที่", detail: "บริเวณหรือเขตที่แบ่งไว้ตามหน้าที่", ex: "This is a quiet study zone.", exTh: "นี่คือโซนอ่านหนังสือที่เงียบสงบ" }
+    ];
+
+    let historyList = [];
+    let currentIndex = -1;
+    let remainingPool = [];
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function createQuestionRecord() {
+      if (remainingPool.length === 0) {
+        remainingPool = shuffle(words);
+      }
+      const target = remainingPool.pop();
+      const mode = Math.random() < 0.5 ? "word_to_meaning" : "meaning_to_word";
+      const distractors = shuffle(words.filter((w) => w.word !== target.word)).slice(0, 4);
+      const choices = shuffle([target, ...distractors]);
+
+      return {
+        target,
+        mode,
+        choices,
+        selectedWord: null,
+        roundNumber: words.length - remainingPool.length
+      };
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) {
+        alert("เบราว์เซอร์นี้ไม่รองรับการอ่านออกเสียง");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-US";
+      utter.rate = 0.92;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakCurrentWord() {
+      const q = historyList[currentIndex];
+      if (!q) return;
+      speakText(q.target.word);
+    }
+
+    function goNext() {
+      if (currentIndex + 1 < historyList.length) {
+        currentIndex++;
+        renderCurrent();
+        return;
+      }
+      historyList.push(createQuestionRecord());
+      currentIndex = historyList.length - 1;
+      renderCurrent();
+    }
+
+    function goPrev() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderCurrent();
+      }
+    }
+
+    function resetSession() {
+      window.speechSynthesis && window.speechSynthesis.cancel();
+      historyList = [];
+      currentIndex = -1;
+      remainingPool = shuffle(words);
+      goNext();
+    }
+
+    function selectChoice(selectedItem) {
+      const q = historyList[currentIndex];
+      if (!q || q.selectedWord !== null) return;
+      q.selectedWord = selectedItem.word;
+      renderCurrent();
+    }
+
+    function renderCurrent() {
+      const q = historyList[currentIndex];
+      if (!q) return;
+
+      const badge = document.getElementById("modeBadge");
+      const progressPill = document.getElementById("progressPill");
+      const navStatus = document.getElementById("navStatus");
+      const prevBtn = document.getElementById("prevBtn");
+      const label = document.getElementById("promptLabel");
+      const promptText = document.getElementById("promptText");
+      const promptSpeakBtn = document.getElementById("promptSpeakBtn");
+      const optionsBox = document.getElementById("optionsBox");
+      const feedbackBox = document.getElementById("feedbackBox");
+
+      progressPill.textContent = `รอบนี้: ${q.roundNumber} / ${words.length} คำ (ไม่ซ้ำจนครบ)`;
+      navStatus.textContent = `ข้อที่ ${currentIndex + 1}`;
+      prevBtn.disabled = currentIndex <= 0;
+
+      if (q.mode === "word_to_meaning") {
+        badge.textContent = "โหมดทายความหมาย";
+        label.textContent = "คำศัพท์นี้หมายความว่าอะไร?";
+        promptText.textContent = q.target.word;
+        promptSpeakBtn.style.display = "inline-flex";
+      } else {
+        badge.textContent = "โหมดทายคำศัพท์";
+        label.textContent = "ความหมายแบบนี้ต้องเลือกคำศัพท์อะไร?";
+        promptText.textContent = q.target.meaning;
+        promptSpeakBtn.style.display = "none";
+      }
+
+      optionsBox.innerHTML = "";
+      const hasAnswered = q.selectedWord !== null;
+
+      q.choices.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.textContent = q.mode === "word_to_meaning" ? item.meaning : item.word;
+        btn.disabled = hasAnswered;
+
+        if (hasAnswered) {
+          if (item.word === q.target.word) {
+            btn.classList.add("correct");
+          } else if (item.word === q.selectedWord) {
+            btn.classList.add("wrong");
+          }
+        } else {
+          btn.onclick = () => selectChoice(item);
+        }
+
+        optionsBox.appendChild(btn);
+      });
+
+      if (!hasAnswered) {
+        feedbackBox.className = "feedback";
+        feedbackBox.innerHTML = `
+          <div class="placeholder-box">
+            <div class="placeholder-art">👾</div>
+            <div>เลือกคำตอบฝั่งซ้าย คำอธิบายและตัวอย่างจะเด้งขึ้นมาตรงนี้</div>
+          </div>
+        `;
+        return;
+      }
+
+      const isCorrect = q.selectedWord === q.target.word;
+      const statusClass = isCorrect ? "ok" : "no";
+      const colorClass = isCorrect ? "ok-text" : "no-text";
+      const face = isCorrect ? "😄" : "🤔";
+      const heading = isCorrect
+        ? `ถูกต้อง! "${q.target.word}"`
+        : `ยังไม่ถูก — เฉลยคือ "${q.target.word}"`;
+
+      feedbackBox.className = `feedback ${statusClass}`;
+      feedbackBox.innerHTML = `
+        <div class="fb-header">
+          <div class="cartoon-badge ${colorClass}">
+            <span class="cartoon-face">${face}</span>
+            <span>${heading}</span>
+          </div>
+          <button class="speak-btn" type="button" onclick="speakText('${q.target.word}')">🔊 ฟังเสียง</button>
+        </div>
+        <div class="detail-meta">${q.target.pos} • ${q.target.ipa} • แปลว่า: ${q.target.meaning}</div>
+        <div>${q.target.detail}</div>
+        <div class="example-box">
+          <div>${q.target.ex}</div>
+          <div class="example-th">${q.target.exTh}</div>
+        </div>
+      `;
+    }
+
+    document.addEventListener("keydown", (event) => {
+      const tag = event.target && event.target.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || event.target.isContentEditable) {
+        return;
+      }
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        goPrev();
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        goNext();
+      }
+    });
+
+    resetSession();
+  </script>
+</body>
+</html>
